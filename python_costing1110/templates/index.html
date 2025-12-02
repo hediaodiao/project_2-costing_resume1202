@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="mb-1">欢迎回来，{{ user.username }}！</h2>
+                <p class="text-muted">这是您的造价数据管理工作台，帮助您高效管理和分析工程造价信息。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快速入口 -->
+<div class="row">
+    <div class="col-12 mb-4">
+        <h5 class="fw-bold">快速入口</h5>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <a href="{% url 'price_info_list' %}" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-blue-100 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="fa fa-search-dollar text-blue-600 fa-lg"></i>
+                        </div>
+                        <h3 class="card-title h5 mb-0">信息价查询</h3>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">查询深圳市住建局最新发布的工程造价信息价</p>
+                    <div class="mt-2 text-primary fw-bold">
+                        前往 <i class="fa fa-arrow-right ms-1"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <a href="{% url 'data_management_dashboard' %}" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-green-100 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="fa fa-database text-green-600 fa-lg"></i>
+                        </div>
+                        <h3 class="card-title h5 mb-0">数据管理</h3>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">管理和维护工程造价相关数据</p>
+                    <div class="mt-2 text-success fw-bold">
+                        前往 <i class="fa fa-arrow-right ms-1"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <a href="{% url 'data_analysis_dashboard' %}" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-purple-100 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="fa fa-chart-line text-purple-600 fa-lg"></i>
+                        </div>
+                        <h3 class="card-title h5 mb-0">数据分析</h3>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">多维度分析工程造价数据趋势</p>
+                    <div class="mt-2 text-purple fw-bold">
+                        前往 <i class="fa fa-arrow-right ms-1"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-4">
+        <a href="{% url 'profile' %}" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-orange-100 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="fa fa-user-cog text-orange-600 fa-lg"></i>
+                        </div>
+                        <h3 class="card-title h5 mb-0">个人中心</h3>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">查看和修改个人信息及系统设置</p>
+                    <div class="mt-2 text-warning fw-bold">
+                        前往 <i class="fa fa-arrow-right ms-1"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- 数据统计和系统通知 -->
+<div class="row">
+    <div class="col-md-8 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title mb-4">最新信息价</h5>
+                <table class="table table-hover flex-grow-1">
+                    <thead>
+                        <tr>
+                            <th>材料名称</th>
+                            <th>规格型号</th>
+                            <th>单位</th>
+                            <th>价格</th>
+                            <th>日期</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                            <tr>
+                                <td>钢筋</td>
+                                <td>HRB400 Φ12mm</td>
+                                <td>吨</td>
+                                <td class="text-primary">¥4,200</td>
+                                <td>2025-11-12</td>
+                            </tr>
+                            <tr>
+                                <td>水泥</td>
+                                <td>P.O 42.5</td>
+                                <td>吨</td>
+                                <td class="text-primary">¥380</td>
+                                <td>2025-11-12</td>
+                            </tr>
+                            <tr>
+                                <td>砂子</td>
+                                <td>中砂</td>
+                                <td>立方米</td>
+                                <td class="text-primary">¥120</td>
+                                <td>2025-11-12</td>
+                            </tr>
+                            <tr>
+                                <td>砖</td>
+                                <td>MU10 烧结砖</td>
+                                <td>块</td>
+                                <td class="text-primary">¥0.45</td>
+                                <td>2025-11-12</td>
+                            </tr>
+                            <tr>
+                                <td>混凝土</td>
+                                <td>C30</td>
+                                <td>立方米</td>
+                                <td class="text-primary">¥320</td>
+                                <td>2025-11-12</td>
+                            </tr>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title mb-4">数据统计</h5>
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <p class="text-muted mb-1">总数据量</p>
+                        <h4 class="mb-0">12,458</h4>
+                    </div>
+                    <div class="bg-blue-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-database text-blue-600"></i>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <p class="text-muted mb-1">今日更新</p>
+                        <h4 class="mb-0">156</h4>
+                    </div>
+                    <div class="bg-green-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-refresh text-green-600"></i>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">数据类别</p>
+                        <h4 class="mb-0">48</h4>
+                    </div>
+                    <div class="bg-purple-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-list text-purple-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm mt-3 h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title mb-4">系统通知</h5>
+                <div class="list-group list-group-flush">
+                    <a href="#" class="list-group-item list-group-item-action border-0 px-0 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold">系统维护通知</span>
+                            <span class="badge bg-primary">新</span>
+                        </div>
+                        <small class="text-muted">2025-11-12</small>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action border-0 px-0 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span>新增材料类别</span>
+                        </div>
+                        <small class="text-muted">2025-11-10</small>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action border-0 px-0 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span>数据更新完成</span>
+                        </div>
+                        <small class="text-muted">2025-11-08</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <i class="fa fa-calculator fa-3x text-primary"></i>
+                </div>
+                <h1 class="display-5 mb-3">欢迎使用造价数据管理系统</h1>
+                <p class="lead mb-4">实时掌握建筑材料价格动态，高效管理工程造价数据</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="fa fa-sign-in me-2"></i> 登录
+                    </a>
+                    <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-lg px-4">
+                        <i class="fa fa-user-plus me-2"></i> 注册
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

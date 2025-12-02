@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+
+{% block title %}数据分析 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-1">数据分析</h2>
+                        <p class="text-muted mb-0">多维度分析工程造价数据趋势</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 预警信息功能板块 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fa fa-bell text-warning me-2"></i>价格预警设置
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="alertForm">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="month1" class="form-label">第一个月份</label>
+                            <input type="month" class="form-control" id="month1" name="month1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="month2" class="form-label">第二个月份</label>
+                            <input type="month" class="form-control" id="month2" name="month2" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="threshold" class="form-label">预警阈值 (%)</label>
+                            <input type="number" class="form-control" id="threshold" name="threshold" min="0" max="100" step="0.1" placeholder="例如: 10" required>
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <div id="alertResults" class="mt-4" style="display: none;">
+                    <h6 class="border-bottom pb-2">超出阈值的材料价格变动</h6>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>材料名称</th>
+                                    <th>规格型号</th>
+                                    <th><span id="month1Header"></span>价格</th>
+                                    <th><span id="month2Header"></span>价格</th>
+                                    <th>变动幅度</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertTableBody">
+                                <!-- 动态填充预警结果 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="noAlertResults" class="mt-4 text-center text-muted" style="display: none;">
+                    <i class="fa fa-check-circle fa-2x mb-2 text-success"></i>
+                    <p>当前设置条件下未发现超出阈值的价格变动</p>
+                </div>
+                
+                <div id="alertError" class="mt-4 alert alert-danger d-flex align-items-center" style="display: none;">
+                    <i class="fa fa-exclamation-triangle me-2"></i>
+                    <span id="alertErrorMessage"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分析工具导航 -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-4">
+        <a href="{% url 'price_trend_analysis' %}" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-blue-100 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="fa fa-chart-line text-blue-600 fa-lg"></i>
+                        </div>
+                        <h3 class="card-title h5 mb-0">价格趋势分析</h3>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">分析材料价格随时间的变化趋势</p>
+                    <div class="mt-2 text-primary fw-bold">
+                        前往 <i class="fa fa-arrow-right ms-1"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 mb-4">
+        <a href="#" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm opacity-75">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-green-100 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="fa fa-chart-bar text-green-600 fa-lg"></i>
+                        </div>
+                        <h3 class="card-title h5 mb-0">类别对比分析</h3>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">对比不同类别材料的价格差异</p>
+                    <div class="mt-2 text-success fw-bold">
+                        即将上线 <i class="fa fa-lock ms-1"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 mb-4">
+        <a href="#" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm opacity-75">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-purple-100 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                            <i class="fa fa-map-marker-alt text-purple-600 fa-lg"></i>
+                        </div>
+                        <h3 class="card-title h5 mb-0">地区差异分析</h3>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">分析不同地区材料价格差异</p>
+                    <div class="mt-2 text-purple fw-bold">
+                        即将上线 <i class="fa fa-lock ms-1"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- 数据概览 -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">总分析次数</h6>
+                        <h3 class="mb-0">{{ total_analysis_count|default:0 }}</h3>
+                        <small class="text-success"><i class="fa fa-arrow-up me-1"></i>+8.2%</small>
+                    </div>
+                    <div class="bg-blue-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-chart-pie text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">生成报告数</h6>
+                        <h3 class="mb-0">{{ total_report_count|default:0 }}</h3>
+                        <small class="text-success"><i class="fa fa-arrow-up me-1"></i>+12.5%</small>
+                    </div>
+                    <div class="bg-green-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-file-alt text-green-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">热门分析</h6>
+                        <h3 class="mb-0">{{ popular_analysis_name|default:"暂无" }}</h3>
+                        <small class="text-muted">
+                            占比 {% if total_analysis_count and popular_analysis_count %}
+                                {{ popular_analysis_count|floatformat:"0" }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="bg-purple-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-fire text-purple-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">用户满意度</h6>
+                        <h3 class="mb-0">4.8/5</h3>
+                        <small class="text-success"><i class="fa fa-star me-1"></i>优秀</small>
+                    </div>
+                    <div class="bg-yellow-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-smile text-yellow-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 最近分析记录 -->
+<div class="row">
+    <div class="col-md-8 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-4">最近分析记录</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>分析类型</th>
+                                <th>材料</th>
+                                <th>时间范围</th>
+                                <th>生成时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for query in recent_queries %}
+                            <tr>
+                                <td>{{ query.get_query_type_display }}</td>
+                                <td>
+                                    {% if query.parameters.material_name %}
+                                        {{ query.parameters.material_name }}
+                                    {% elif query.parameters.category_name %}
+                                        {{ query.parameters.category_name }}
+                                    {% elif query.parameters.region_name %}
+                                        {{ query.parameters.region_name }}
+                                    {% else %}
+                                        全部材料
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if query.parameters.start_date and query.parameters.end_date %}
+                                        {{ query.parameters.start_date }} 至 {{ query.parameters.end_date }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ query.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>
+                                    {% if query.executed_at %}
+                                        <span class="badge bg-success">已完成</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">处理中</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="#" class="btn btn-sm btn-outline-primary">查看</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">暂无分析记录</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-4">热门材料分析</h5>
+                <div class="list-group list-group-flush">
+                    {% for material in material_analysis_counts %}
+                    <a href="#" class="list-group-item list-group-item-action border-0 px-0 py-2">
+                        <div class="d-flex justify-content-between">
+                            <span>{{ material.name }}</span>
+                            <span class="badge bg-primary">{{ material.count }}次</span>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="text-center text-muted py-3">暂无热门材料</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 预警表单提交事件
+    document.getElementById('alertForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // 获取表单数据
+        const month1 = document.getElementById('month1').value;
+        const month2 = document.getElementById('month2').value;
+        const threshold = parseFloat(document.getElementById('threshold').value);
+        
+        // 简单验证
+        if (!month1 || !month2 || isNaN(threshold)) {
+            alert('请填写完整的信息');
+            return;
+        }
+        
+        if (month1 === month2) {
+            alert('请选择不同的月份进行比较');
+            return;
+        }
+        
+        // 显示月份标题
+        document.getElementById('month1Header').textContent = formatMonth(month1);
+        document.getElementById('month2Header').textContent = formatMonth(month2);
+        
+        // 显示加载状态
+        document.getElementById('alertResults').style.display = 'none';
+        document.getElementById('noAlertResults').style.display = 'none';
+        document.getElementById('alertError').style.display = 'none';
+        
+        // 发送请求到后端API
+        fetch('{% url "price_alert_analysis" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: new URLSearchParams({
+                'month1': month1,
+                'month2': month2,
+                'threshold': threshold
+            })
+        })
+        .then(response => {
+            // 检查HTTP状态码
+            if (!response.ok) {
+                // 根据不同的状态码提供不同的错误提示
+                let errorMessage = '';
+                switch(response.status) {
+                    case 400:
+                        errorMessage = '请求参数错误，请检查输入内容';
+                        break;
+                    case 405:
+                        errorMessage = '请求方法不被允许';
+                        break;
+                    case 500:
+                        errorMessage = '服务器内部错误，请稍后重试';
+                        break;
+                    default:
+                        errorMessage = `网络请求失败，状态码: ${response.status}`;
+                }
+                throw new Error(errorMessage);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                displayAlertResults(data.alerts);
+            } else {
+                // 显示具体的错误信息
+                document.getElementById('alertErrorMessage').textContent = data.error || '未知错误';
+                document.getElementById('alertError').style.display = 'block';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('alertErrorMessage').textContent = error.message || '网络请求失败，请检查网络连接';
+            document.getElementById('alertError').style.display = 'block';
+        });
+    });
+    
+    // 格式化月份显示
+    function formatMonth(monthString) {
+        const date = new Date(monthString + '-01');
+        return date.getFullYear() + '年' + (date.getMonth() + 1) + '月';
+    }
+    
+    // 显示预警结果
+    function displayAlertResults(alerts) {
+        const resultsDiv = document.getElementById('alertResults');
+        const noResultsDiv = document.getElementById('noAlertResults');
+        const tableBody = document.getElementById('alertTableBody');
+        
+        // 清空之前的结果
+        tableBody.innerHTML = '';
+        
+        if (alerts.length > 0) {
+            // 填充表格数据
+            alerts.forEach(item => {
+                const row = document.createElement('tr');
+                
+                // 添加类型检查，确保change_percent是数字
+                const changePercentValue = typeof item.change_percent === 'number' ? 
+                    item.change_percent : parseFloat(item.change_percent);
+                
+                // 处理NaN情况
+                const formattedChangePercent = !isNaN(changePercentValue) ? 
+                    changePercentValue.toFixed(2) : 'N/A';
+                
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.specifications || '-'}</td>
+                    <td>¥${item.month1_price.toFixed(2)}</td>
+                    <td>¥${item.month2_price.toFixed(2)}</td>
+                    <td class="${changePercentValue >= 0 ? 'text-danger' : 'text-success'}">
+                        ${changePercentValue >= 0 ? '+' : ''}${formattedChangePercent}%
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            resultsDiv.style.display = 'block';
+            noResultsDiv.style.display = 'none';
+        } else {
+            resultsDiv.style.display = 'none';
+            noResultsDiv.style.display = 'block';
+        }
+    }
+});
+</script>
+
+{% endblock %}

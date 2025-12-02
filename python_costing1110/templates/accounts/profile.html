@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}个人中心 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-1">个人中心</h2>
+                        <p class="text-muted mb-0">管理您的个人资料和系统设置</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" alt="用户头像" class="rounded-circle mb-3" width="120" height="120" style="object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 120px; height: 120px;">
+                            <i class="fa fa-user text-white fa-3x"></i>
+                        </div>
+                    {% endif %}
+                    <input type="file" name="avatar" class="form-control mt-2">
+                    <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" type="button">
+                        <i class="fa fa-camera me-1"></i> 更换头像
+                    </button>
+                </div>
+                </div>
+                <h4 class="mb-1">{{ user.username }}</h4>
+                <p class="text-muted">{{ user.email }}</p>
+                <p class="text-muted">{{ user.first_name }} {{ user.last_name }}</p>
+                
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-4">账户统计</h5>
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <p class="text-muted mb-1">登录次数</p>
+                        <h4 class="mb-0">128</h4>
+                    </div>
+                    <div class="bg-blue-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-sign-in text-blue-600"></i>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <p class="text-muted mb-1">数据操作</p>
+                        <h4 class="mb-0">426</h4>
+                    </div>
+                    <div class="bg-green-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-database text-green-600"></i>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">分析次数</p>
+                        <h4 class="mb-0">86</h4>
+                    </div>
+                    <div class="bg-purple-100 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fa fa-chart-line text-purple-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-4">基本信息</h5>
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label for="username" class="form-label">用户名</label>
+                            <input type="text" name="username" id="username" class="form-control" value="{{ user.username }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label for="email" class="form-label">电子邮箱</label>
+                            <input type="email" name="email" id="email" class="form-control" value="{{ user.email }}" required>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label for="first_name" class="form-label">姓名</label>
+                            <input type="text" name="first_name" id="first_name" class="form-control" value="{{ user.first_name }}">
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label for="last_name" class="form-label">姓氏</label>
+                            <input type="text" name="last_name" id="last_name" class="form-control" value="{{ user.last_name }}">
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label for="department" class="form-label">部门</label>
+                            <input type="text" name="department" id="department" class="form-control" value="{{ user.department }}">
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label for="phone" class="form-label">联系电话</label>
+                            <input type="text" name="phone" id="phone" class="form-control" value="{{ user.phone }}">
+                        </div>
+                        <div class="col-12 mb-4">
+                            <label for="bio" class="form-label">个人简介</label>
+                            <textarea name="bio" id="bio" class="form-control" rows="3" placeholder="请输入您的个人简介...">{{ user.bio }}</textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-save me-1"></i> 保存信息
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="card-title mb-4">安全设置</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="current_password" class="form-label">当前密码</label>
+                        <input type="password" name="current_password" id="current_password" class="form-control" placeholder="请输入当前密码">
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label for="new_password" class="form-label">新密码</label>
+                        <input type="password" name="new_password" id="new_password" class="form-control" placeholder="请输入新密码">
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label for="confirm_password" class="form-label">确认新密码</label>
+                        <input type="password" name="confirm_password" id="confirm_password" class="form-control" placeholder="请再次输入新密码">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end">
+                    <button type="button" class="btn btn-outline-danger">
+                        <i class="fa fa-lock me-1"></i> 修改密码
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
